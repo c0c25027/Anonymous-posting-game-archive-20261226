@@ -1,0 +1,47 @@
+# main の文書から公開ページを作り、GitHub Pages に公開します。
+# はじめに、リポジトリの Settings → Pages で、Source を「GitHub Actions」にしてください。
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ページの生成
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 生成と点検
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r docs/site/requirements.txt
+          .venv/bin/python scripts/build_pages.py --out _site --repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: 公開
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

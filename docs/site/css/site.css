@@ -1,0 +1,118 @@
+/* このサイトだけで使う部品です(規約の条文・手順と画面の見本の図・トップページ)。 */
+
+/* ---- 読み物ページの調整 ---- */
+.read-main { min-width: 0; } /* 長い URL やコードで横に広がらないようにします */
+@media (max-width: 479px) { .read-main { padding: var(--space-5) var(--space-4); } }
+@media (max-width: 479px) { .global-nav ul { gap: 0; } .global-nav a { padding-inline: var(--space-1); font-size: var(--text-xs); } } /* 5つの案内を1行に収めます */
+@media (max-width: 359px) { .global-nav ul { justify-content: space-between; margin-inline: calc(-1 * var(--space-2)); } .global-nav a { padding-inline: 2px; } } /* 幅 320px でも1行にします */
+.article h2, .article h3, .toc { scroll-margin-top: var(--space-4); }
+.article h3 { margin-top: var(--space-6); }
+.article h2 + h3 { margin-top: var(--space-5); }
+.article ul, .article ol { margin: 0 0 var(--space-4); }
+.article pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  background: var(--color-sunken);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+.article pre code { font-size: inherit; }
+.article pre code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; } /* 長い URL は、折り返して全体を見せます */
+.article :not(pre) > code {
+  padding: 0 var(--space-1);
+  background: var(--color-sunken);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: 0.9em;
+}
+.table-wrap .table { min-width: 34rem; overflow-wrap: break-word; }
+.table th, .table td { min-width: 5em; } /* 狭い列で、1文字ずつ折り返さないようにします */
+.article .table code { white-space: nowrap; font-size: var(--text-xs); }
+.article .table-wrap { margin-bottom: var(--space-5); }
+.keypoint, .notice { margin-inline: 0; }
+
+/* 規約の条文: 項は「1.」、その下の号は「(1)」で示します */
+@counter-style article-item { system: extends decimal; prefix: "("; suffix: ") "; }
+.article ol ol { list-style-type: article-item; margin: var(--space-2) 0; padding-left: 2.4em; }
+.article li + li { margin-top: var(--space-2); }
+
+/* 目次の中の小さい見出し */
+.toc ol { margin: 0; }
+.toc ul { list-style: none; margin: var(--space-1) 0 0; padding-left: 0; font-size: var(--text-sm); }
+
+.toc .toc--articles { list-style: none; padding-left: 0; }
+.toc .toc--articles ul { padding-left: var(--space-4); }
+
+/* 横の欄: 広い画面では、要点と「目次へ戻る」が見え続けます */
+.read-side ul { margin: 0 0 var(--space-5); padding-left: 1.4em; }
+.read-side li + li { margin-top: var(--space-2); }
+.read-side p { margin: 0; }
+@media (min-width: 960px) {
+  .read-side { position: sticky; top: var(--space-4); max-height: calc(100vh - var(--space-6)); overflow-y: auto; }
+}
+
+/* ---- 図(SVG)。色は役割ごとのクラスで付けます。画面の見本は、実在のサービスの画面を写さず、このサイトの色と形で描いています ---- */
+.figure figcaption { line-height: var(--leading-ui); }
+.figure .table td, .figure .table thead th { white-space: nowrap; }
+.figure .table tbody th { min-width: 9em; }
+.narrow-only { display: none; }
+@media (max-width: 639px) { .narrow-only { display: inline; } }
+@media (max-width: 479px) { .figure { padding: var(--space-3) var(--space-2); } }
+.f-box { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.f-soft { fill: var(--color-raised); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.f-ground { fill: var(--color-sunken); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.f-main { fill: var(--color-accent); stroke: var(--color-accent-edge); stroke-width: 1.5; }
+.f-bar { fill: var(--color-accent); }
+.f-bar--reveal { fill: var(--color-danger); }
+.f-line { fill: none; stroke: var(--color-line); stroke-width: 1.5; }
+.f-arrow { fill: none; stroke: var(--color-text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.f-ink { fill: none; stroke: var(--color-on-accent); stroke-width: 1.8; stroke-linecap: round; }
+.f-dash { stroke-dasharray: 5 5; }
+.figure svg text { font-size: 14px; }
+.figure svg .f-b { font-weight: 700; }
+.figure svg .f-l { font-size: 16px; }
+.figure svg .f-e { font-size: 20px; }
+.figure svg .f-inv { fill: var(--color-on-accent); }
+.figure svg .f-sub { fill: var(--color-text-muted); }
+.figure svg .f-c { text-anchor: middle; }
+.figure svg .f-end { text-anchor: end; }
+
+/* 枠が 600px 以上なら横長の図、それより狭ければ縦長の図を出します(縮めて文字を小さくしないためです) */
+.figure { container-type: inline-size; }
+.figure .f-wide { display: none; width: 600px; max-width: none; margin-inline: auto; }
+.figure .f-tall { width: 300px; max-width: none; margin-inline: auto; }
+@container (min-width: 600px) {
+  .figure .f-wide { display: block; }
+  .figure .f-tall { display: none; }
+}
+
+/* 画面の見本(左)と、番号の説明(右)です。見本の幅は 300px で、縮めません */
+.screens { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-2); justify-content: center; align-items: center; }
+.screens > div { flex: 0 1 300px; min-width: 0; overflow-x: auto; }
+.screens svg { width: 300px; max-width: none; }
+.article .screens .legend { font-size: var(--text-sm); line-height: var(--leading-ui); margin: 0; padding-left: 1.6em; }
+.article .screens .legend li + li { margin-top: var(--space-2); }
+
+/* ---- トップページ ---- */
+.hero { background: var(--color-surface); border-bottom: 1px solid var(--color-line); padding-block: var(--space-7); }
+.hero .container { display: grid; gap: var(--space-6); align-items: center; grid-template-columns: minmax(0, 1fr); }
+.hero h1 { margin-bottom: var(--space-5); }
+.hero__lead { font-size: var(--text-lg); }
+.hero__links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; }
+.hero .figure { margin: 0; border: 0; padding: 0; background: none; }
+.hero .figure > svg { width: 100%; max-width: 25rem; margin-inline: auto; }
+.hero .figure svg text { font-size: 15px; }
+@media (min-width: 960px) { .hero .container { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-8); } }
+.top { padding-block: var(--space-6) var(--space-8); }
+.top .read-main > section + section { margin-top: var(--space-8); }
+.top .figure { margin: var(--space-4) 0; }
+.guide { margin: 0; }
+.guide dt { font-weight: var(--weight-bold); font-size: var(--text-lg); }
+.guide dd { margin: 0 0 var(--space-5); padding-bottom: var(--space-5); border-bottom: 1px solid var(--color-line); }
+.guide dd:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.guide p { margin-bottom: var(--space-2); max-width: none; }
+
+.site-footer ul { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.site-footer p { max-width: none; margin: 0; }

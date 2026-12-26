@@ -1,0 +1,59 @@
+<div class="hero">
+  <div class="container">
+    <div>
+      <h1>匿名で投稿できる。<br>でも、ばれるかもしれない。</h1>
+      <p class="hero__lead">Anonymous-posting-game は、Discord サーバーで動かす匿名投稿の Bot です。投稿者はランダムな表示名で投稿します。開示を求める絵文字のリアクションが指定の数だけ付くか、週次の抽選に当たると、投稿者が公開されます。</p>
+      <p>はじめて投稿する前に、利用規約と公開の条件を画面で確かめられます。同意しなければ、投稿はされません。</p>
+      <p class="hero__links"><a href="user.html">投稿するまでの手順を見る</a><a href="setup.html">自分のサーバーに入れる</a></p>
+    </div>
+    {{figure:hero}}
+  </div>
+</div>
+
+<div class="container top">
+  <div class="read-main">
+    <section aria-labelledby="how">
+      <h2 id="how">投稿したあとに起きること</h2>
+      <p>投稿しても、すぐには何も起きません。条件がそろったときに、本人が消していない投稿だけが公開されます。</p>
+      {{figure:reveal-flow}}
+    </section>
+
+    <section aria-labelledby="custom">
+      <h2 id="custom">サーバーに合わせて変えられること</h2>
+      <p>開示を求める絵文字は、自由に決められます。サーバーに登録した、オリジナルのカスタム絵文字も使えます。</p>
+      {{figure:emoji-choice}}
+      <p>絵文字のほかに、次のことも管理者が決められます。変えたときは、投稿する人に、次の投稿の前に知らせます。</p>
+      <ul>
+        <li><strong>指定の数</strong>: 公開に必要なリアクションの数です。4個以上で決めます。</li>
+        <li><strong>週次の抽選</strong>: 行うかどうかと、曜日、時刻、件数です。最初は行いません。</li>
+        <li><strong>サーバーのルール</strong>: 投稿ボタンの下と、はじめて投稿する人への説明に載せられます。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="see">
+      <h2 id="see">だれに何が見えるか</h2>
+      <p>完全な匿名ではありません。Bot を動かしている管理者は、データベースを開くと投稿者を確認できます。</p>
+      {{figure:who-can-see}}
+      <div class="notice notice--warn">
+        <strong class="notice__title">使わないでほしい場面</strong>
+        <p>相談窓口、内部通報、いじめの訴えなど、匿名であることが欠かせない用途には使わないでください。公開されるかもしれないことを楽しむ、遊びのための Bot です。</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="guide">
+      <h2 id="guide">読む人ごとの案内</h2>
+      <dl class="guide">
+        <dt>投稿する人</dt>
+        <dd>
+          <p><a href="user.html">利用者マニュアル</a>で、ボタンを押してから投稿するまでと、投稿の消し方を説明しています。</p>
+          <p>はじめて投稿する前に、<a href="terms.html">利用規約</a>を読んでください。保存する情報は<a href="privacy.html">プライバシーポリシー</a>にあります。</p>
+        </dd>
+        <dt>自分のサーバーで動かしたい人</dt>
+        <dd>
+          <p><a href="setup.html">導入ガイド</a>で、Discord での準備、サーバーへの招待、起動までの手順を説明しています。</p>
+          <p>動き出した後の、公開の条件の決め方、通報への対応、更新とやめ方は、<a href="admin.html">管理者マニュアル</a>にあります。</p>
+        </dd>
+      </dl>
+    </section>
+  </div>
+</div>

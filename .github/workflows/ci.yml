@@ -1,0 +1,114 @@
+# CI: プッシュとプルリクエストごとに、テスト・コードの検査・秘密情報の検査・シェルとワークフローの検査・
+# Docker イメージのビルドと起動確認を実行します。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同じブランチで新しい実行が始まったら、古い実行を止めます
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: テストと検査(Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.14 は、イメージ(backend/Dockerfile)と同じ版です。3.12 は、対応する最も古い版です。
+        # 版を上げるときは、Dockerfile・README・ruff.toml と一緒に直します。
+        include:
+          - python: "3.14"
+          - python: "3.12"
+    # 公式の Python イメージの中で実行します(追加の Action を使わずに、版を切り替えるためです)
+    container: python:${{ matrix.python }}-slim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: ffmpeg の導入(音声・動画のテストに使います)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ffmpeg
+      - name: 依存の導入
+        run: pip install --no-cache-dir -r backend/requirements-dev.txt
+      - name: コードの検査とテスト(ruff と pytest)
+        run: bash scripts/test.sh
+
+  secrets:
+    name: 秘密情報の検査(gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 過去のコミットも検査するため、全履歴を取得します
+          fetch-depth: 0
+      - name: gitleaks の導入(版とチェックサムを固定)
+        run: |
+          bash scripts/ci_tools.sh install gitleaks
+          bash scripts/ci_tools.sh path >> "$GITHUB_PATH"
+      - name: 全履歴の検査
+        run: gitleaks git --redact --no-banner
+
+  shell:
+    name: シェルとワークフローの検査(ShellCheck・actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 検査ツールの導入(版とチェックサムを固定)
+        run: |
+          bash scripts/ci_tools.sh install shellcheck actionlint
+          bash scripts/ci_tools.sh path >> "$GITHUB_PATH"
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh scripts/lib/*.sh .githooks/pre-commit
+      - name: actionlint
+        run: actionlint
+
+  docker:
+    name: Docker イメージのビルドと起動確認
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 起動定義の検証
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - name: イメージのビルド
+        run: docker build -f backend/Dockerfile -t anonymous-post-bot:ci .
+      - name: 本番と同じ制約での起動確認(非 root・読み取り専用・権限なし)
+        # Discord には接続しません。依存と ffmpeg が、この制約の中で使えることを確かめます。
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            --entrypoint python anonymous-post-bot:ci \
+            -c "import os, subprocess, bot.app; assert os.getuid() != 0; subprocess.run(['ffprobe', '-version'], check=True, stdout=subprocess.DEVNULL); subprocess.run(['ffmpeg', '-version'], check=True, stdout=subprocess.DEVNULL); print('ok uid', os.getuid())"
+      - name: 運用 CLI の確認
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --entrypoint python anonymous-post-bot:ci -m bot.cli --help > /dev/null
+      - name: 管理者マニュアルに書いた、DB の写しでの試走の確認
+        run: |
+          mkdir -p data
+          sudo chown 10001:10001 data
+          docker compose run --rm --no-deps anonymous-post-bot \
+            python -c "from bot.database.migrations import migrate; migrate('data/post_data.db', 'data/backups')"
+          sudo cp data/post_data.db /tmp/copy.db
+          sudo chmod 644 /tmp/copy.db
+          for command in "migrate --dry-run" "retention"; do
+            # shellcheck disable=SC2086  # 引数に分けて渡します
+            docker compose run --rm --no-deps -v /tmp/copy.db:/tmp/in.db:ro anonymous-post-bot \
+              python -m bot.cli $command --db /tmp/in.db
+          done
+      - name: マニュアルと利用規約がイメージに入っていることの確認
+        # .dockerignore の例外(!docs/user-manual.md・!docs/terms.md)が効いていないと、「読み込めませんでした」になります。
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --entrypoint python anonymous-post-bot:ci \
+            -c "from pathlib import Path; t = Path('user-manual.md').read_text(encoding='utf-8'); assert '{{reaction_threshold}}' in t and '手順2 利用規約を読む' in t; r = Path('terms.md').read_text(encoding='utf-8'); assert '責任の範囲' in r; print('documents ok', len(t), len(r))"

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="layout-read">
+<a class="skip-link" href="#main">本文へ移動</a>
+<header class="layout-read__header">
+  <div class="container">
+    <a class="site-title" href="index.html">Anonymous-posting-game</a>
+    <nav class="global-nav" aria-label="ページ"><ul>{{nav}}</ul></nav>
+  </div>
+</header>
+{{body}}
+<footer class="site-footer">
+  <div class="container">
+    <ul>{{footer}}</ul>
+    <p>このサイトは、アクセス解析も、外部からの読み込みも使っていません。Discord Inc. とは関係のない、個人が作ったものです。</p>
+  </div>
+</footer>
+</body>
+</html>

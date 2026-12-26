@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# =====================================================================
+# pre-commit フック
+#
+# 目的:
+#   コミットの直前に、秘密情報の混入を確認します。
+#   bash scripts/setup.sh を実行すると有効になります(git config core.hooksPath .githooks)。
+#
+# 動作:
+#   gitleaks がインストールされていれば、ステージ済みの変更を検査します。
+#   検出したらコミットを中止します(終了コード1)。
+#   未インストールの場合は警告だけ出してコミットを続けます(CI では必ず検査されます)。
+#
+# 回避:
+#   git commit --no-verify で回避できますが、秘密情報の検出を回避する目的では使わないでください。
+# =====================================================================
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --staged --redact --no-banner; then
+    echo "" >&2
+    echo "[pre-commit] 秘密情報の可能性がある文字列が見つかったため、コミットを中止しました。" >&2
+    echo "             該当箇所を削除し、値は .env に移してください。" >&2
+    echo "             誤検知の場合は、該当行に「gitleaks:allow」のコメントを付けます。" >&2
+    exit 1
+  fi
+else
+  echo "[pre-commit] 警告: gitleaks が見つからないため、秘密情報の検査をしていません(CI では検査されます)。" >&2
+fi
+
+exit 0

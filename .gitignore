@@ -1,0 +1,30 @@
+# anonymous-post-bot .gitignore
+
+.env
+.env.*
+!.env.example
+
+# 実データ（DB・バックアップ・一時ファイル）はGit管理しない
+data/
+post_data.db
+*.db
+*.db-wal
+*.db-shm
+*.broken-*
+
+post_count.txt
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+.DS_Store
+
+# 検査ツールの導入先(scripts/ci_tools.sh)・個人用の設定
+.tools/
+CLAUDE.local.md
+
+# 公開ページの出力先(scripts/build_pages.py)
+_site/

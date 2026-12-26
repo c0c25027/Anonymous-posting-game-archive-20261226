@@ -1,0 +1,15 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["tests/reference"]   # v1 の凍結コピーは変更しない
+
+[lint]
+select = ["E", "F", "W", "B", "ASYNC", "S", "PLE"]
+ignore = [
+  "S101",   # テストでは assert を使う
+  "E501",   # 日本語の全角幅を含むため行長は目安とする
+  "S311",   # 表示名の抽選は暗号用途ではない
+  "B008",
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S", "B", "ASYNC"]

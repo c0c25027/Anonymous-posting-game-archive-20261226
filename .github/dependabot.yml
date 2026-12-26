@@ -1,0 +1,23 @@
+# Dependabot の設定です。週に1回、更新のプルリクエストを作ります。
+# 検査ツール(scripts/ci_tools.sh の版とチェックサム)は対象外のため、手で更新します。
+version: 2
+updates:
+  # GitHub Actions(コミットの SHA で固定した参照も更新されます)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  # コンテナイメージ(backend/Dockerfile の FROM)
+  # Python の版(3.14 など)は、CI で検査する版と一緒に手で上げます。同じ版の中の更新だけを受け取ります
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  # Python の依存(backend/requirements*.txt)
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
