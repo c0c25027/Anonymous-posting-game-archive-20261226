@@ -1,4 +1,10 @@
-# Anonymous-posting-game
+# Anonymous Posting Game
+
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![uv](https://img.shields.io/badge/uv-DE5FE9?logo=uv&logoColor=white)
+
+[導入ガイド](docs/setup-guide.md) · [遊び方](docs/user-manual.md) · [管理者向け設定](docs/admin-manual.md) · [変更履歴](CHANGELOG.md)
 
 Discord サーバーで動かす、匿名投稿の Bot です。投稿者はランダムな表示名で投稿します。ただし、開示を求める絵文字のリアクションが指定の数だけ付くか、週次の抽選に当たると、投稿者が公開されます。**「ばれるかもしれない」という緊張感を楽しむためのもの**で、完全な匿名を守るためのものではありません。
 
@@ -6,7 +12,7 @@ Discord サーバーで動かす、匿名投稿の Bot です。投稿者はラ�
 > 投稿者の Discord ID は、データベースに90日(変更できます)保存されます。Bot を動かしている管理者は、投稿者を確認できます。相談窓口や内部通報など、匿名であることが欠かせない用途には使わないでください。
 
 > [!NOTE]
-> 自動テストは通っていますが、実際の Discord での動作確認は、まだ終わっていません。はじめは、テスト用のサーバーで試してください。
+> 実際の Discord での動作確認は、まだ終わっていません。はじめは、テスト用のサーバーで試してください。
 
 ## できること
 
@@ -23,12 +29,17 @@ Discord サーバーで動かす、匿名投稿の Bot です。投稿者はラ�
 
 投稿の本文は、データベース・記録・通知に残しません。外部のサービスにも送りません。
 
-## 始め方
+## セットアップ
+
+```bash
+git clone https://github.com/c0c25027/Anonymous-posting-game.git
+cd Anonymous-posting-game
+```
 
 必要なもの: Docker と Docker Compose が動くコンピューター、Discord のサーバーとアカウント
 
 1. Discord の開発者向けの画面で Bot を作り、サーバーに招待します。
-2. `bash scripts/setup.sh` を実行し、できた `.env` に、トークンとチャンネルの ID を書きます。
+2. `bash scripts/setup.sh` を実行し、できた `.env` に、`DISCORD_BOT_TOKEN`、投稿先の `POST_CHANNEL_ID`、開示先の `REVEAL_CHANNEL_ID` など を書きます。
 3. `sudo chown 10001:10001 data` を実行し、`bash scripts/app.sh up` で起動します。
 4. Discord で `/setup_anon` を実行します。
 
@@ -69,13 +80,16 @@ flowchart TD
 
 ## 開発
 
-Python 3.12 以上を使います。音声と動画のテストには ffmpeg も必要です。
+[uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13 以上と Bash を使います。標準は Python 3.15 です。CI では 3.12 でも検査します。音声・動画のテストには ffmpeg が必要です。
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r backend/requirements-dev.txt
+uv sync --locked
 bash scripts/test.sh
 ```
+
+Make があれば `make sync` と `make test` でも実行できます。`make lint` は静的検査のみ、`make ps` と `make logs` は Docker の状態とログを表示します。依存を変更したら `pyproject.toml` と `uv.lock` を一緒にコミットしてください。
+
+不具合報告や変更提案は[貢献ガイド](.github/CONTRIBUTING.md)を参照してください。
 
 テストは Discord に接続せず、代わりの部品で動きを確かめます。画面や権限を変えたときは、テスト用のサーバーでも確かめてください。
 

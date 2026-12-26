@@ -1,8 +1,0 @@
-# 開発・テスト用の依存です。本体の依存(requirements.txt)も、まとめて導入します。
-# 音声・動画のテストには、ほかに ffmpeg が必要です(なければ、そのテストだけを飛ばします)。最後の行は、公開ページの生成用です。
--r requirements.txt
-pytest==9.2.0
-pytest-asyncio==1.5.0
-ruff==0.17.5
-Pillow==13.0.0
--r ../docs/site/requirements.txt

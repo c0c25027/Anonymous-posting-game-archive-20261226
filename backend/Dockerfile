@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -12,8 +12,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # ビルド文脈はリポジトリのルート(compose.yaml の build.context)です。
-COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /bin/uv
+COPY pyproject.toml uv.lock ./
+ENV PATH="/app/.venv/bin:$PATH"
+RUN uv sync --locked --no-dev --no-cache --no-python-downloads \
     && useradd --create-home --uid 10001 bot \
     && mkdir -p /app/data \
     && chown bot:bot /app/data

@@ -2,7 +2,6 @@
 # Windows(大学・職場のPCなど)でcloneしてもシェルスクリプトがCRLFになって壊れないようにする。
 * text=auto eol=lf
 
-
 # Windows専用スクリプトはCRLFのまま扱う
 *.bat text eol=crlf
 *.cmd text eol=crlf

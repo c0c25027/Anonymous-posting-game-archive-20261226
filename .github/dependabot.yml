@@ -1,5 +1,6 @@
 # Dependabot の設定です。週に1回、更新のプルリクエストを作ります。
 # 検査ツール(scripts/ci_tools.sh の版とチェックサム)は対象外のため、手で更新します。
+# ベースイメージは安定版に固定します(check.sh の image が、試験版のタグを検出します)。
 version: 2
 updates:
   # GitHub Actions(コミットの SHA で固定した参照も更新されます)
@@ -7,17 +8,27 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
   # コンテナイメージ(backend/Dockerfile の FROM)
-  # Python の版(3.14 など)は、CI で検査する版と一緒に手で上げます。同じ版の中の更新だけを受け取ります
   - package-ecosystem: "docker"
     directory: "/backend"
     schedule:
       interval: "weekly"
+    # Python の次の版(例: 3.15 から 3.16)は、試験版(alpha・beta・rc)のタグから提案されるため、
+    # 自動では上げません。パッチ更新(3.15.2 から 3.15.3 など)だけを提案します。
+    # 次の版へ上げるときは、安定版の公開を確かめて、手で書き換えます。
     ignore:
       - dependency-name: "python"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-  # Python の依存(backend/requirements*.txt)
-  - package-ecosystem: "pip"
-    directory: "/backend"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+
+
+  # Python の依存(pyproject.toml と uv.lock)。uv 本体の版(Dockerfile の UV_VERSION と CI の version)は、
+  # 手で同時に更新します(check.sh の uv が、一致を検査します)。
+  - package-ecosystem: "uv"
+    directory: "/"
     schedule:
       interval: "weekly"
+
+
