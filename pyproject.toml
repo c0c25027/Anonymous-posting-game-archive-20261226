@@ -24,7 +24,7 @@ dependencies = [
 dev = [
   "pytest==9.2.0",
   "pytest-asyncio==1.5.0",
-  "ruff==0.17.5",
+  "ruff==0.17.8",
   "Pillow==13.0.0",
   "markdown-it-py==4.4.0",
   "mdurl==0.1.2",
