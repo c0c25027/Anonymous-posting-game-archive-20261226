@@ -11,9 +11,6 @@ data
 *.broken-*
 # テスト・開発用の文書・スクリプトはイメージに含めない
 backend/tests
-backend/pytest.ini
-backend/ruff.toml
-backend/requirements-dev.txt
 dev
 docs
 scripts
@@ -26,3 +23,4 @@ scripts
 # 利用者マニュアルと利用規約だけは、イメージに含める（Dockerfile の COPY で使う）
 !docs/user-manual.md
 !docs/terms.md
+

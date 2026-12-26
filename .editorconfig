@@ -9,6 +9,9 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
+[Makefile]
+indent_style = tab
+
 [*.py]
 indent_size = 4
 
@@ -16,8 +19,3 @@ indent_size = 4
 # Markdown では行末の空白2つが改行を意味するため、削りません
 trim_trailing_whitespace = false
 
-[names.csv]
-# 既存の改行コード(CRLF)を変えません(.gitattributes の -text と合わせています)
-end_of_line = unset
-insert_final_newline = unset
-trim_trailing_whitespace = false
